@@ -320,6 +320,12 @@ function HomePage() {
               serifStyle={serifStyle}
               vimeoReels={[
                 {
+                  vimeoId: "1227695140",
+                  title: "Navae",
+                  poster:
+                    "https://i.vimeocdn.com/video/2201972502-682bb5dd46429a6bda9f37a48c655eb637bbcea9bf5ce56c2d0a5748a153d418-d_640",
+                },
+                {
                   vimeoId: "1220771487",
                   title: "Property Check Reel",
                   poster:
