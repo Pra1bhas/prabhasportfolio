@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Play } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { listPortfolioReels } from "@/lib/reels.functions";
 
-const BUCKET = "insta-reels";
 const VIDEO_EXT = /\.(mp4|mov|webm|m4v)$/i;
 const EXCLUDED_REELS = [/den[_ -]?m[_ -]?properties/i, /^allura[_ -]?ail/i, /^bambino\b/i];
 
@@ -68,36 +67,19 @@ export function useBucketReels() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase.storage
-        .from(BUCKET)
-        .list("", { limit: 100, sortBy: { column: "created_at", order: "desc" } });
-
+      const res = await listPortfolioReels();
       if (cancelled) return;
-      if (error) {
-        setError(error.message);
+      if (res.error) {
+        setError(res.error);
         setLoading(false);
         return;
       }
-
-      const files = (data ?? [])
-        .filter((f) => VIDEO_EXT.test(f.name))
-        .filter((f) => !EXCLUDED_REELS.some((re) => re.test(f.name)));
-      if (!files.length) {
+      const signed = res.reels.filter((r) => {
+        const n = r.path.split("/").pop() ?? "";
+        return VIDEO_EXT.test(n) && !EXCLUDED_REELS.some((re) => re.test(n));
+      });
+      if (!signed.length) {
         setReels([]);
-        setLoading(false);
-        return;
-      }
-
-      const { data: signed, error: signErr } = await supabase.storage
-        .from(BUCKET)
-        .createSignedUrls(
-          files.map((f) => f.name),
-          60 * 60 * 6,
-        );
-
-      if (cancelled) return;
-      if (signErr) {
-        setError(signErr.message);
         setLoading(false);
         return;
       }

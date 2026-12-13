@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797166198477,
+      "tag": "0000_drop_insta_reels_public_read",
+      "breakpoints": true
+    }
+  ]
+}

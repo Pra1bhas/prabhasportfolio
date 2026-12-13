@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { getPortfolioAssetUrl } from "@/lib/reels.functions";
 import posterImg from "@/assets/spiderman-poster.jpg";
 
-const BUCKET = "insta-reels";
 const PATH = "assets/spiderman-video.webm";
 
 /**
@@ -23,8 +22,8 @@ export function SpidermanSwing({ className = "" }: { className?: string }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await supabase.storage.from(BUCKET).createSignedUrl(PATH, 60 * 60 * 6);
-      if (!cancelled && data?.signedUrl) setUrl(data.signedUrl);
+      const { url: signedUrl } = await getPortfolioAssetUrl({ data: { path: PATH } });
+      if (!cancelled && signedUrl) setUrl(signedUrl);
     })();
     return () => {
       cancelled = true;
