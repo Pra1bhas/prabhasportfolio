@@ -115,9 +115,19 @@ const services = [
 ];
 
 
+type WorkVideo = {
+  title: string;
+  duration?: string;
+  blurb: string;
+  thumb: string;
+} & (
+  | { vimeoId: string; youtubeId?: never }
+  | { youtubeId: string; vimeoId?: never }
+);
+
 const videoGroups: {
   heading: string;
-  videos: { title: string; vimeoId: string; duration: string; blurb: string; thumb: string }[];
+  videos: WorkVideo[];
 }[] = [
   {
     heading: "Product Demos",
@@ -129,6 +139,23 @@ const videoGroups: {
         blurb: "100% AI-generated product walkthrough",
         thumb:
           "https://i.vimeocdn.com/video/2199320048-1983021232a191f5eb6ca793e634a784adfb5f9599c512f93a00151e20b19ada-d_640?region=us",
+      },
+    ],
+  },
+  {
+    heading: "Long Format videos",
+    videos: [
+      {
+        title: "Tried Generating ₹75,000 Monthly From a ₹1 Crore Corpus: The SWP Tax Reality",
+        youtubeId: "6jzvHi249MY",
+        blurb: "Long-form personal finance edit",
+        thumb: "https://i.ytimg.com/vi/6jzvHi249MY/maxresdefault.jpg",
+      },
+      {
+        title: "Can You Retire With ₹3 Crore in India? 25-Year Math",
+        youtubeId: "Ov2njlpqhUA",
+        blurb: "Long-form personal finance edit",
+        thumb: "https://i.ytimg.com/vi/Ov2njlpqhUA/maxresdefault.jpg",
       },
     ],
   },
@@ -185,7 +212,7 @@ const serifStyle: React.CSSProperties = {
 };
 
 function HomePage() {
-  const [activeVideo, setActiveVideo] = useState<{ title: string; vimeoId: string } | null>(null);
+  const [activeVideo, setActiveVideo] = useState<WorkVideo | null>(null);
 
   return (
     <div className="bg-black text-white">
@@ -352,7 +379,7 @@ function HomePage() {
               <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {group.videos.map((v) => (
                   <article
-                    key={v.vimeoId}
+                    key={v.vimeoId ?? v.youtubeId}
                     onClick={() => setActiveVideo(v)}
                     className="group relative cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] transition hover:border-white/30"
                   >
@@ -377,17 +404,19 @@ function HomePage() {
                       <div className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/60 px-2.5 py-1 text-[10px] uppercase tracking-widest text-white/70 backdrop-blur">
                         {group.heading}
                       </div>
-                      <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-[10px] font-medium tabular-nums text-white backdrop-blur">
-                        <Clock className="h-3 w-3 text-white/70" />
-                        {v.duration}
-                      </div>
+                      {v.duration && (
+                        <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-[10px] font-medium tabular-nums text-white backdrop-blur">
+                          <Clock className="h-3 w-3 text-white/70" />
+                          {v.duration}
+                        </div>
+                      )}
                       <div className="absolute bottom-3 left-3 max-w-[65%] text-[11px] text-white/70">
                         {v.blurb}
                       </div>
                     </div>
                     <div className="p-5">
                       <div className="text-[10px] uppercase tracking-[0.2em] text-white/50">
-                        {group.heading} · {v.duration}
+                        {group.heading}{v.duration ? ` · ${v.duration}` : ""}
                       </div>
                       <h4 className="mt-1.5 font-display text-lg text-white" style={serifStyle}>{v.title}</h4>
                     </div>
@@ -482,7 +511,11 @@ function HomePage() {
           <div className="flex flex-1 items-center justify-center px-4 pb-8">
             <div className="w-full max-w-5xl" style={{ aspectRatio: "16/9" }}>
               <iframe
-                src={`https://player.vimeo.com/video/${activeVideo.vimeoId}?autoplay=1&muted=0&playsinline=1&title=0&byline=0&portrait=0`}
+                src={
+                  activeVideo.vimeoId
+                    ? `https://player.vimeo.com/video/${activeVideo.vimeoId}?autoplay=1&muted=0&playsinline=1&title=0&byline=0&portrait=0`
+                    : `https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?autoplay=1&playsinline=1&rel=0`
+                }
                 title={activeVideo.title}
                 allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
                 allowFullScreen
