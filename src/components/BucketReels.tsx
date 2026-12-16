@@ -118,6 +118,11 @@ export function useBucketReels() {
 }
 
 export function ReelPlayer({ reel, onClose }: { reel: Reel; onClose: () => void }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [showPlay, setShowPlay] = useState(true);
+  const [starting, setStarting] = useState(false);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
@@ -127,6 +132,20 @@ export function ReelPlayer({ reel, onClose }: { reel: Reel; onClose: () => void 
       document.body.style.overflow = "";
     };
   }, [onClose]);
+
+  const startPlayback = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+    setStarting(true);
+    setPlaybackError(null);
+    try {
+      await video.play();
+    } catch {
+      setPlaybackError("Playback couldn’t start. Please try again.");
+    } finally {
+      setStarting(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-[100] flex flex-col bg-black/95 backdrop-blur-sm">
@@ -146,13 +165,41 @@ export function ReelPlayer({ reel, onClose }: { reel: Reel; onClose: () => void 
           style={{ aspectRatio: "9/16" }}
         >
           <video
+            ref={videoRef}
             src={reel.url}
             poster={reel.poster}
             controls
-            autoPlay
+            preload="none"
             playsInline
             className="h-full w-full object-contain"
+            onPlay={() => {
+              setShowPlay(false);
+              setPlaybackError(null);
+            }}
+            onPause={() => setShowPlay(true)}
+            onEnded={() => setShowPlay(true)}
+            onError={() => {
+              setShowPlay(true);
+              setPlaybackError("This video couldn’t be loaded. Please try again.");
+            }}
           />
+          {(showPlay || playbackError) && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/25 px-6 text-center">
+              <button
+                type="button"
+                onClick={() => void startPlayback()}
+                disabled={starting}
+                aria-label={`Play ${reel.title}`}
+                className="flex h-16 w-16 items-center justify-center rounded-full border border-white/40 bg-black/65 text-white backdrop-blur transition hover:scale-105 hover:border-white hover:bg-white hover:text-black disabled:opacity-60"
+              >
+                <Play className="h-6 w-6 translate-x-[2px] fill-current" />
+              </button>
+              <span className="text-xs uppercase tracking-[0.2em] text-white/80">
+                {starting ? "Starting…" : "Play with sound"}
+              </span>
+              {playbackError && <p className="max-w-xs text-sm text-white/70">{playbackError}</p>}
+            </div>
+          )}
         </div>
       </div>
     </div>
