@@ -19,6 +19,7 @@ import LightRays from "@/components/LightRays";
 import OrbitingToolkit from "@/components/ui/orbiting-circles";
 
 import { BucketReelsGrid } from "@/components/BucketReels";
+import { IntroShowcase } from "@/components/IntroShowcase";
 import winterVideo from "@/assets/recent-videos/winter-zip-jacket.mp4.asset.json";
 import winterPoster from "@/assets/recent-videos/winter-zip-jacket.jpg.asset.json";
 import hospitalVideo from "@/assets/recent-videos/arkan-hospital.mp4.asset.json";
@@ -267,8 +268,8 @@ function HomePage() {
         </div>
       </section>
 
-
-
+      {/* INTRO FILM */}
+      <IntroShowcase serifStyle={serifStyle} />
 
       {/* ABOUT */}
       <section id="about" className="scroll-mt-20 relative px-6 pt-32 pb-24">
