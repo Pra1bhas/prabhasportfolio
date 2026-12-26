@@ -4,6 +4,7 @@ import { listPortfolioReels } from "@/lib/reels.functions";
 
 const VIDEO_EXT = /\.(mp4|mov|webm|m4v)$/i;
 const EXCLUDED_REELS = [/den[_ -]?m[_ -]?properties/i, /^allura[_ -]?ail/i, /^bambino\b/i];
+const PINNED_FIRST_REEL = /abhinav[_ -]?parkour/i;
 
 export type Reel = { name: string; title: string; url: string; poster?: string; aspectRatio?: string };
 
@@ -89,7 +90,8 @@ export function useBucketReels() {
         .map((s) => {
           const name = (s.path ?? "").split("/").pop() ?? "reel";
           return { name, title: prettify(name), url: s.signedUrl as string };
-        });
+        })
+        .sort((a, b) => Number(PINNED_FIRST_REEL.test(b.name)) - Number(PINNED_FIRST_REEL.test(a.name)));
 
       setReels(list);
       setLoading(false);
@@ -376,6 +378,8 @@ export function BucketReelsGrid({
   const close = useCallback(() => setActive(null), []);
   const closeVimeo = useCallback(() => setActiveVimeo(null), []);
 
+  const pinnedReels = reels.filter((r) => PINNED_FIRST_REEL.test(r.name));
+  const otherReels = reels.filter((r) => !PINNED_FIRST_REEL.test(r.name));
   const total = reels.length + vimeoReels.length + uploadedReels.length;
 
   return (
@@ -404,7 +408,7 @@ export function BucketReelsGrid({
 
       {total > 0 && (
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-          {uploadedReels.map((reel, i) => (
+          {pinnedReels.map((reel, i) => (
             <ReelCard
               key={reel.name}
               reel={reel}
@@ -413,20 +417,29 @@ export function BucketReelsGrid({
               serifStyle={serifStyle}
             />
           ))}
+          {uploadedReels.map((reel, i) => (
+            <ReelCard
+              key={reel.name}
+              reel={reel}
+              index={i + pinnedReels.length}
+              onOpen={() => setActive(reel)}
+              serifStyle={serifStyle}
+            />
+          ))}
           {vimeoReels.map((reel, i) => (
             <VimeoReelCard
               key={reel.vimeoId}
               reel={reel}
-              label={String(i + uploadedReels.length + 1).padStart(2, "0")}
+              label={String(i + pinnedReels.length + uploadedReels.length + 1).padStart(2, "0")}
               onOpen={() => setActiveVimeo(reel)}
               serifStyle={serifStyle}
             />
           ))}
-          {reels.map((reel, i) => (
+          {otherReels.map((reel, i) => (
             <ReelCard
               key={reel.name}
               reel={reel}
-              index={i + uploadedReels.length + vimeoReels.length}
+              index={i + pinnedReels.length + uploadedReels.length + vimeoReels.length}
               onOpen={() => setActive(reel)}
               serifStyle={serifStyle}
             />
