@@ -19,6 +19,14 @@ import LightRays from "@/components/LightRays";
 import OrbitingToolkit from "@/components/ui/orbiting-circles";
 
 import { BucketReelsGrid } from "@/components/BucketReels";
+import winterVideo from "@/assets/recent-videos/winter-zip-jacket.mp4.asset.json";
+import winterPoster from "@/assets/recent-videos/winter-zip-jacket.jpg.asset.json";
+import hospitalVideo from "@/assets/recent-videos/arkan-hospital.mp4.asset.json";
+import hospitalPoster from "@/assets/recent-videos/arkan-hospital.jpg.asset.json";
+import dentalVideo from "@/assets/recent-videos/expert-dental-care.mp4.asset.json";
+import dentalPoster from "@/assets/recent-videos/expert-dental-care.jpg.asset.json";
+import villaVideo from "@/assets/recent-videos/villa-31.mp4.asset.json";
+import villaPoster from "@/assets/recent-videos/villa-31.jpg.asset.json";
 
 
 
@@ -345,6 +353,12 @@ function HomePage() {
           <div className="mt-12">
             <BucketReelsGrid
               serifStyle={serifStyle}
+              uploadedReels={[
+                { name: "winter-zip-jacket", title: "Winter Zip Jacket", url: winterVideo.url, poster: winterPoster.url, aspectRatio: "9/16" },
+                { name: "arkan-hospital", title: "Arkan Hospital", url: hospitalVideo.url, poster: hospitalPoster.url, aspectRatio: "9/16" },
+                { name: "expert-dental-care", title: "Expert Dental Care Clinic Opening", url: dentalVideo.url, poster: dentalPoster.url, aspectRatio: "16/9" },
+                { name: "villa-31", title: "Villa 31", url: villaVideo.url, poster: villaPoster.url, aspectRatio: "9/16" },
+              ]}
               vimeoReels={[
                 {
                   vimeoId: "1227695140",

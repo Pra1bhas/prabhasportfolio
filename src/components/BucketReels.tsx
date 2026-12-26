@@ -5,7 +5,7 @@ import { listPortfolioReels } from "@/lib/reels.functions";
 const VIDEO_EXT = /\.(mp4|mov|webm|m4v)$/i;
 const EXCLUDED_REELS = [/den[_ -]?m[_ -]?properties/i, /^allura[_ -]?ail/i, /^bambino\b/i];
 
-export type Reel = { name: string; title: string; url: string; poster?: string };
+export type Reel = { name: string; title: string; url: string; poster?: string; aspectRatio?: string };
 
 function prettify(name: string) {
   return name
@@ -161,8 +161,11 @@ export function ReelPlayer({ reel, onClose }: { reel: Reel; onClose: () => void 
       </div>
       <div className="flex flex-1 items-center justify-center px-4 pb-8">
         <div
-          className="relative h-full max-h-[80vh] overflow-hidden rounded-2xl border border-white/10 bg-black"
-          style={{ aspectRatio: "9/16" }}
+          className="relative max-h-[80vh] max-w-full overflow-hidden rounded-2xl border border-white/10 bg-black"
+          style={{
+            aspectRatio: reel.aspectRatio ?? "9/16",
+            width: reel.aspectRatio === "16/9" ? "min(142.22vh, calc(100vw - 2rem))" : "min(45vh, calc(100vw - 2rem))",
+          }}
         >
           <video
             ref={videoRef}
@@ -236,21 +239,21 @@ export function ReelCard({
           className="absolute inset-0 h-full w-full object-cover opacity-85 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
         />
       )}
-      <video
+      {!reel.poster && <video
         ref={videoRef}
         src={`${reel.url}#t=0.6`}
         poster={reel.poster}
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:opacity-100 ${reel.poster ? "opacity-0" : "opacity-85"}`}
         onMouseEnter={(e) => void e.currentTarget.play().catch(() => {})}
         onMouseLeave={(e) => {
           e.currentTarget.pause();
           e.currentTarget.currentTime = 0;
         }}
-      />
+      />}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/30" />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/50 backdrop-blur transition group-hover:scale-110 group-hover:border-white">
@@ -264,7 +267,7 @@ export function ReelCard({
         <div className="truncate font-display text-sm text-white" style={serifStyle}>
           {reel.title}
         </div>
-        <div className="text-[10px] uppercase tracking-[0.2em] text-white/50">9:16 Reel</div>
+        <div className="text-[10px] uppercase tracking-[0.2em] text-white/50">{reel.aspectRatio === "16/9" ? "16:9 Film" : "9:16 Reel"}</div>
       </div>
     </button>
   );
@@ -361,9 +364,11 @@ function VimeoReelPlayer({ reel, onClose }: { reel: VimeoReel; onClose: () => vo
 export function BucketReelsGrid({
   serifStyle,
   vimeoReels = [],
+  uploadedReels = [],
 }: {
   serifStyle?: React.CSSProperties;
   vimeoReels?: VimeoReel[];
+  uploadedReels?: Reel[];
 }) {
   const { reels, loading, error } = useBucketReels();
   const [active, setActive] = useState<Reel | null>(null);
@@ -371,11 +376,11 @@ export function BucketReelsGrid({
   const close = useCallback(() => setActive(null), []);
   const closeVimeo = useCallback(() => setActiveVimeo(null), []);
 
-  const total = reels.length + vimeoReels.length;
+  const total = reels.length + vimeoReels.length + uploadedReels.length;
 
   return (
     <>
-      {loading && (
+      {loading && total === 0 && (
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
@@ -387,7 +392,7 @@ export function BucketReelsGrid({
         </div>
       )}
 
-      {!loading && error && vimeoReels.length === 0 && (
+      {!loading && error && total === 0 && (
         <p className="text-sm text-white/50">Reels couldn&apos;t be loaded right now.</p>
       )}
 
@@ -397,13 +402,22 @@ export function BucketReelsGrid({
         </p>
       )}
 
-      {!loading && total > 0 && (
+      {total > 0 && (
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+          {uploadedReels.map((reel, i) => (
+            <ReelCard
+              key={reel.name}
+              reel={reel}
+              index={i}
+              onOpen={() => setActive(reel)}
+              serifStyle={serifStyle}
+            />
+          ))}
           {vimeoReels.map((reel, i) => (
             <VimeoReelCard
               key={reel.vimeoId}
               reel={reel}
-              label={String(i + 1).padStart(2, "0")}
+              label={String(i + uploadedReels.length + 1).padStart(2, "0")}
               onOpen={() => setActiveVimeo(reel)}
               serifStyle={serifStyle}
             />
@@ -412,7 +426,7 @@ export function BucketReelsGrid({
             <ReelCard
               key={reel.name}
               reel={reel}
-              index={i + vimeoReels.length}
+              index={i + uploadedReels.length + vimeoReels.length}
               onOpen={() => setActive(reel)}
               serifStyle={serifStyle}
             />
